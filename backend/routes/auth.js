@@ -2,6 +2,7 @@ import express from 'express'
 import jwt from 'jsonwebtoken'
 import crypto from 'crypto'
 import User from '../models/User.js'
+import { sessionSecret, verifySession } from '../utils/session.js'
 
 const router = express.Router()
 
@@ -13,7 +14,7 @@ router.post('/telegram', async (req, res) => {
   try {
     const { initData } = req.body
 
-    if (!initData) {
+    if (typeof initData !== 'string' || !initData || initData.length > 16384) {
       return res.status(400).json({ error: 'Telegram initData required' })
     }
 
@@ -22,7 +23,7 @@ router.post('/telegram', async (req, res) => {
     
     if (!telegramUser) {
       // В режиме разработки разрешаем без верификации
-      if (process.env.NODE_ENV === 'development') {
+      if (process.env.NODE_ENV === 'development' && process.env.ALLOW_INSECURE_TELEGRAM_DEV === 'true') {
         const parsedUser = parseTelegramInitData(initData)
         if (parsedUser) {
           return await handleUserAuth(parsedUser, res)
@@ -72,7 +73,7 @@ async function handleUserAuth(telegramUser, res) {
     // Генерируем JWT токен
     const token = jwt.sign(
       { userId: user.id, telegramId: user.telegram_id },
-      process.env.JWT_SECRET || 'dev-secret-key',
+      sessionSecret(),
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     )
 
@@ -98,7 +99,7 @@ async function handleUserAuth(telegramUser, res) {
     // Fallback на данные без БД
     const token = jwt.sign(
       { telegramId: telegramUser.id },
-      process.env.JWT_SECRET || 'dev-secret-key',
+      sessionSecret(),
       { expiresIn: '7d' }
     )
 
@@ -145,13 +146,19 @@ function verifyTelegramWebAppData(initData) {
     const secretKey = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest()
     const computedHash = crypto.createHmac('sha256', secretKey).update(dataCheckString).digest('hex')
 
-    if (computedHash !== hash) {
+    if (!/^[a-f0-9]{64}$/.test(hash || '') ||
+        !crypto.timingSafeEqual(Buffer.from(computedHash, 'hex'), Buffer.from(hash, 'hex'))) {
       return null
     }
 
+    const now = Math.floor(Date.now() / 1000)
+    const issued = Number(params.get('auth_date'))
+    if (!Number.isSafeInteger(issued) || issued < now - 3600 || issued > now + 60) return null
+
     const userStr = params.get('user')
     if (userStr) {
-      return JSON.parse(decodeURIComponent(userStr))
+      const user = JSON.parse(userStr)
+      return Number.isSafeInteger(user?.id) && user.id > 0 ? user : null
     }
 
     return null
@@ -170,7 +177,8 @@ function parseTelegramInitData(initData) {
     const userStr = params.get('user')
 
     if (userStr) {
-      return JSON.parse(decodeURIComponent(userStr))
+      const user = JSON.parse(userStr)
+      return Number.isSafeInteger(user?.id) && user.id > 0 ? user : null
     }
 
     return null
@@ -199,7 +207,7 @@ router.get('/me', async (req, res) => {
       return res.status(401).json({ error: 'Token required' })
     }
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'dev-secret-key')
+    const decoded = verifySession(token)
     
     if (decoded.userId) {
       const user = await User.findById(decoded.userId)

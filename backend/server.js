@@ -22,10 +22,12 @@ import notificationRoutes from './routes/notifications.js'
 import { authenticateToken, optionalAuth } from './middleware/auth.js'
 
 // WebSocket
+import { sessionSecret } from './utils/session.js'
 import { initGameSocket } from './socket/gameSocket.js'
 
 // Загрузка переменных окружения
 dotenv.config()
+sessionSecret()
 
 const app = express()
 const httpServer = createServer(app)

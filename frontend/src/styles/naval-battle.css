@@ -1,0 +1,35 @@
+.naval-battle{width:min(100%,36rem);margin-inline:auto;color:#eaf8ff;padding:0 0 1rem}
+.naval-head{display:flex;align-items:end;gap:.45rem;justify-content:space-between;margin-bottom:1rem}
+.naval-head p,.naval-log span{font-size:.625rem;letter-spacing:.14em;color:#94bccd;font-weight:700}
+.naval-head h2{font-size:clamp(1.3rem,5.7vw,2.1rem);line-height:1.04;font-weight:850;margin:.27rem 0 0;letter-spacing:-.043em}
+.naval-turn{padding:.35rem .55rem;border-radius:.5rem;background:#343449;color:#f3dfaf;font-size:.73rem;font-weight:800;white-space:nowrap;line-height:1.2}
+.naval-turn[data-ready=true]{background:#113f38;color:#8ef0c5}
+.naval-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.24rem;border:1px solid #37526a;border-radius:.7rem;background:#101e31;margin-bottom:.75rem}
+.naval-tabs button{min-height:44px;font-size:.82rem;font-weight:750;border-radius:.48rem;color:#c0d0e0}
+.naval-tabs button[aria-pressed=true]{color:#eafaff;background:linear-gradient(145deg,#285776,#163946);box-shadow:inset 0 0 0 1px #5585a1}
+.naval-panel{--axis:1rem;display:grid;grid-template-columns:var(--axis) minmax(0,1fr);grid-template-rows:var(--axis) auto;gap:.18rem;padding:.45rem;border:1px solid #55819b;border-radius:.75rem;background:#091b2b;box-shadow:0 14px 28px #07142280,inset 0 0 22px #1c3c4d58}
+.naval-cols,.naval-rows{display:grid;font-size:.66rem;font-weight:750;color:#aac6d5;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+.naval-cols{grid-column:2;grid-template-columns:repeat(10,minmax(0,1fr))}
+.naval-rows{grid-row:2;grid-template-rows:repeat(10,minmax(0,1fr))}
+.naval-chart{grid-column:2;grid-row:2;aspect-ratio:1;position:relative;isolation:isolate;border:1px solid #4e829a;background:repeating-radial-gradient(circle,#62b5ea1e 0 1px,transparent 1px 14%),radial-gradient(circle at 44% 34%,#176179,#102e4c 76%);}
+.naval-chart[data-board=fleet]{background:radial-gradient(circle,#1e626b,#123246 78%)}
+.naval-cells{height:100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr))}
+.naval-cell{position:relative;display:grid;place-items:center;min-width:0;border-bottom:1px solid #75bbdf53;border-right:1px solid #75bbdf53;isolation:auto;touch-action:manipulation}
+.naval-cell:nth-child(10n){border-right:0}
+.naval-cell:nth-last-child(-n+10){border-bottom:0}
+.naval-cell:not(:disabled):is(button){cursor:crosshair}
+.naval-cell:is(button):not(:disabled):is(:hover,:active){background:#6ad7ff45}
+.naval-cell:focus-visible,.naval-tabs button:focus-visible{outline:2px solid #fff3a0;outline-offset:-2px;z-index:2}
+.naval-ships{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.naval-hull{fill:#4b8495;stroke:#a8e1e9;stroke-width:.35}
+.naval-deck{fill:#d7f0ef}
+.naval-chart[data-board=target] .naval-hull{fill:#813c43;stroke:#ffb984}
+.naval-chart[data-board=target] .naval-deck{fill:#ffb984}
+.naval-cell[data-state="2"]::after,.naval-cell[data-state="3"]::after,.naval-cell[data-state="4"]::after{content:'';position:absolute;animation:naval-mark .24s ease-out both}
+.naval-cell[data-state="2"]::after{width:24%;aspect-ratio:1;border:1px solid #cff6ff;border-radius:50%;box-shadow:0 0 .45rem #7bdbff}
+.naval-cell[data-state="3"]::after{width:53%;aspect-ratio:1;background:#ffd089;clip-path:polygon(43% 0,57% 0,57% 43%,100% 43%,100% 57%,57% 57%,57% 100%,43% 100%,43% 57%,0 57%,0 43%,43% 43%);rotate:45deg;filter:drop-shadow(0 0 .3rem #ff6834)}
+.naval-cell[data-state="4"]::after{width:22%;aspect-ratio:1;background:#ffc6a0;transform:rotate(45deg);border-radius:1px}
+.naval-log{margin-top:.7rem;padding:.55rem .65rem;border-left:2px solid #58c5c6;background:#0d2438;display:grid;gap:.14rem;min-height:3.1rem}
+.naval-log strong{font-size:.8rem;font-weight:650}
+@keyframes naval-mark{from{opacity:0;scale:.63}to{opacity:1;scale:1}}
+@media(prefers-reduced-motion:reduce){.naval-cell::after{animation:none!important}}

@@ -2,6 +2,24 @@ import { useState, useEffect, useCallback } from 'react'
 import { useSelector } from 'react-redux'
 import { getSocket, connectSocket, disconnectSocket } from '../services/socket.js'
 
+function applyShot(board, row, col, hit, sunk) {
+  const next = board.map(line => [...line])
+  next[row][col] = hit ? 3 : 2
+  if (sunk) {
+    const queue = [[row, col]]
+    next[row][col] = 4
+    for (const [r, c] of queue) {
+      for (const [nr, nc] of [[r-1,c], [r+1,c], [r,c-1], [r,c+1]]) {
+        if (next[nr]?.[nc] === 3) {
+          next[nr][nc] = 4
+          queue.push([nr,nc])
+        }
+      }
+    }
+  }
+  return next
+}
+
 /**
  * Хук для управления PvP игрой через WebSocket
  */
@@ -20,22 +38,17 @@ export function usePvPGame() {
   })
   const [error, setError] = useState(null)
 
-  // Подключение к сокету
+  const token = user?.id ? localStorage.getItem('token') : null
   useEffect(() => {
-    if (user?.id) {
-      const token = localStorage.getItem('token')
-      connectSocket(user.id, token)
+    if (!token) {
+      disconnectSocket()
+      return
     }
-
-    return () => {
-      // Не отключаемся при unmount, чтобы сохранить соединение
-    }
-  }, [user])
-
-  // Обработчики событий сокета
-  useEffect(() => {
-    const socket = getSocket()
-    if (!socket) return
+    const socket = connectSocket(token)
+    const onError = () => setError('Не удалось подключиться. Попробуйте заново открыть игру в Telegram.')
+    const onActionError = message => setError(message)
+    socket.on('connect_error', onError)
+    socket.on('game:action:error', onActionError)
 
     // Поиск противника
     socket.on('game:searching', () => {
@@ -78,8 +91,8 @@ export function usePvPGame() {
     socket.on('game:move:result', ({ row, col, hit, sunk, gameOver, isYourMove }) => {
       if (isYourMove) {
         setGameState(prev => {
-          const newEnemyBoard = prev.enemyBoard.map(r => [...r])
-          newEnemyBoard[row][col] = hit ? 3 : 2 // HIT или MISS
+          if (!prev.enemyBoard) return prev
+          const newEnemyBoard = applyShot(prev.enemyBoard, row, col, hit, sunk)
           return {
             ...prev,
             enemyBoard: newEnemyBoard,
@@ -92,12 +105,8 @@ export function usePvPGame() {
     // Получен ход противника
     socket.on('game:move:received', ({ row, col, hit, sunk, gameOver }) => {
       setGameState(prev => {
-        const newPlayerBoard = prev.playerBoard.map(r => [...r])
-        if (hit) {
-          newPlayerBoard[row][col] = sunk ? 4 : 3 // SUNK или HIT
-        } else {
-          newPlayerBoard[row][col] = 2 // MISS
-        }
+        if (!prev.playerBoard) return prev
+        const newPlayerBoard = applyShot(prev.playerBoard, row, col, hit, sunk)
         return {
           ...prev,
           playerBoard: newPlayerBoard,
@@ -146,6 +155,8 @@ export function usePvPGame() {
     })
 
     return () => {
+      socket.off('connect_error', onError)
+      socket.off('game:action:error', onActionError)
       socket.off('game:searching')
       socket.off('game:search:cancelled')
       socket.off('game:search:timeout')
@@ -159,12 +170,15 @@ export function usePvPGame() {
       socket.off('game:opponent:left')
       socket.off('game:opponent:disconnected')
     }
-  }, [])
+  }, [token])
 
   // Поиск противника
   const searchOpponent = useCallback(() => {
     const socket = getSocket()
-    if (!socket) return
+    if (!socket) {
+      setError('Для игры вдвоём откройте приложение в Telegram.')
+      return
+    }
 
     setError(null)
     socket.emit('game:search', { rating: user?.rating || 1000 })

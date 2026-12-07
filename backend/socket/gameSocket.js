@@ -1,3 +1,6 @@
+import { socketPlayerId, verifySession } from '../utils/session.js'
+import { validFleet } from '../utils/fleet.js'
+
 /**
  * WebSocket события для PvP игры
  * Согласно ТЗ: game:create, game:join, game:move, game:leave, etc.
@@ -12,10 +15,19 @@ const playerToGame = new Map() // oderId -> gameId
  * Инициализация WebSocket событий
  */
 export function initGameSocket(io) {
+  io.use((socket, next) => {
+    try {
+      socket.data.playerId = socketPlayerId(verifySession(socket.handshake.auth?.token))
+    } catch {
+      return next(new Error('Authentication required'))
+    }
+    next()
+  })
+
   io.on('connection', (socket) => {
     console.log('Client connected:', socket.id)
 
-    const userId = socket.handshake.auth?.userId
+    const userId = socket.data.playerId
 
     // Поиск противника
     socket.on('game:search', (data) => {
@@ -24,7 +36,7 @@ export function initGameSocket(io) {
 
     // Отмена поиска
     socket.on('game:cancel-search', () => {
-      waitingPlayers.delete(userId)
+      if (waitingPlayers.get(userId) === socket) waitingPlayers.delete(userId)
       socket.emit('game:search:cancelled')
     })
 
@@ -55,7 +67,8 @@ export function initGameSocket(io) {
  * Обработка поиска противника
  */
 function handleGameSearch(io, socket, userId, data) {
-  const { rating = 1000 } = data
+  if (playerToGame.has(userId) || waitingPlayers.has(userId)) return
+  const rating = Number.isFinite(data?.rating) ? data.rating : 1000
 
   // Проверяем, есть ли подходящий противник
   for (const [waitingUserId, waitingSocket] of waitingPlayers.entries()) {
@@ -105,11 +118,11 @@ function handleGameSearch(io, socket, userId, data) {
           if (!game.player1.ready) {
             handlePlayerTimeout(io, game, 'player1')
           }
-          if (!game.player2.ready) {
+          else if (!game.player2.ready) {
             handlePlayerTimeout(io, game, 'player2')
           }
         }
-      }, 30000)
+      }, 30000).unref()
 
       return
     }
@@ -122,18 +135,22 @@ function handleGameSearch(io, socket, userId, data) {
 
   // Таймаут 30 сек, потом предлагаем AI
   setTimeout(() => {
-    if (waitingPlayers.has(userId)) {
+    if (waitingPlayers.get(userId) === socket) {
       waitingPlayers.delete(userId)
       socket.emit('game:search:timeout', { suggestAI: true })
     }
-  }, 30000)
+  }, 30000).unref()
 }
 
 /**
  * Обработка готовности расстановки
  */
 function handlePlacementReady(io, socket, userId, data) {
-  const { board } = data
+  const board = data?.board
+  if (!validFleet(board)) {
+    socket.emit('game:action:error', 'Некорректная расстановка флота')
+    return
+  }
   const gameId = playerToGame.get(userId)
 
   if (!gameId) return
@@ -145,6 +162,7 @@ function handlePlacementReady(io, socket, userId, data) {
   const isPlayer1 = game.player1.id === userId
   const player = isPlayer1 ? game.player1 : game.player2
 
+  if (player.socket !== socket || player.ready) return
   player.board = board
   player.ready = true
 
@@ -173,7 +191,8 @@ function handlePlacementReady(io, socket, userId, data) {
  * Обработка хода
  */
 function handleGameMove(io, socket, userId, data) {
-  const { row, col } = data
+  const { row, col } = data || {}
+  if (![row, col].every(n => Number.isInteger(n) && n >= 0 && n < 10)) return
   const gameId = playerToGame.get(userId)
 
   if (!gameId) return
@@ -186,6 +205,8 @@ function handleGameMove(io, socket, userId, data) {
   const isPlayer1 = game.player1.id === userId
   const opponent = isPlayer1 ? game.player2 : game.player1
   const player = isPlayer1 ? game.player1 : game.player2
+
+  if (player.socket !== socket) return
 
   // Проверяем доску противника
   const cell = opponent.board[row][col]
@@ -228,9 +249,9 @@ function handleGameMove(io, socket, userId, data) {
   }
 
   // Переключаем ход (если промах)
+  startTurnTimer(io, game)
   if (!hit) {
     game.currentTurn = opponent.id
-    startTurnTimer(io, game)
 
     socket.emit('game:turn:changed', { isYourTurn: false })
     opponent.socket.emit('game:turn:changed', { isYourTurn: true })
@@ -269,7 +290,7 @@ function startTurnTimer(io, game) {
       currentPlayer.socket.emit('game:timeout', { autoMove: randomCell })
       handleGameMove(io, currentPlayer.socket, game.currentTurn, randomCell)
     }
-  }, 30000)
+  }, 30000).unref()
 }
 
 /**
@@ -347,7 +368,7 @@ function handleGameEnd(io, game, winnerId) {
  * Обработка выхода из игры
  */
 function handleGameLeave(io, socket, userId) {
-  waitingPlayers.delete(userId)
+  if (waitingPlayers.get(userId) === socket) waitingPlayers.delete(userId)
 
   const gameId = playerToGame.get(userId)
   if (!gameId) return
@@ -355,6 +376,8 @@ function handleGameLeave(io, socket, userId) {
   const game = activeGames.get(gameId)
   if (!game) return
 
+  const player = game.player1.id === userId ? game.player1 : game.player2
+  if (player.socket !== socket) return
   const opponent = game.player1.id === userId ? game.player2 : game.player1
 
   // Засчитываем победу противнику
@@ -366,7 +389,7 @@ function handleGameLeave(io, socket, userId) {
  * Обработка отключения
  */
 function handleDisconnect(io, socket, userId) {
-  waitingPlayers.delete(userId)
+  if (waitingPlayers.get(userId) === socket) waitingPlayers.delete(userId)
 
   const gameId = playerToGame.get(userId)
   if (!gameId) return
@@ -374,6 +397,8 @@ function handleDisconnect(io, socket, userId) {
   const game = activeGames.get(gameId)
   if (!game) return
 
+  const player = game.player1.id === userId ? game.player1 : game.player2
+  if (player.socket !== socket) return
   const opponent = game.player1.id === userId ? game.player2 : game.player1
 
   // Даём 10 секунд на переподключение (согласно ТЗ)
@@ -383,7 +408,7 @@ function handleDisconnect(io, socket, userId) {
       opponent.socket.emit('game:opponent:disconnected', { winner: opponent.id })
       handleGameEnd(io, currentGame, opponent.id)
     }
-  }, 10000)
+  }, 10000).unref()
 }
 
 /**

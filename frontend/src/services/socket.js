@@ -7,15 +7,16 @@ let socket = null
 /**
  * Подключение к WebSocket серверу
  */
-export const connectSocket = (userId, token) => {
-  if (socket?.connected) {
-    console.log('Socket already connected')
+export const connectSocket = (token) => {
+  if (!token) return null
+  if (socket?.auth?.token === token) {
+    if (!socket.active) socket.connect()
     return socket
   }
 
+  if (socket) socket.disconnect()
   socket = io(SOCKET_URL, {
     auth: {
-      userId,
       token,
     },
     transports: ['websocket'],

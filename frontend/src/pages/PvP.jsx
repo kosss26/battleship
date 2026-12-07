@@ -1,11 +1,11 @@
-import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import { motion, AnimatePresence } from 'framer-motion'
 import { haptic } from '../utils/telegram.js'
+import BattleConsole from '../components/BattleConsole.jsx'
 import ShipPlacement from '../components/ShipPlacement.jsx'
 import { usePvPGame } from '../hooks/usePvPGame.js'
-import { CELL_STATE, BOARD_SIZE } from '../utils/gameLogic.js'
+import { CELL_STATE } from '../utils/gameLogic.js'
 
 function PvP() {
   const user = useSelector((state) => state.user.user)
@@ -38,96 +38,6 @@ function PvP() {
     if (gameState.enemyBoard[row][col] !== CELL_STATE.EMPTY) return
     haptic.light()
     makeMove(row, col)
-  }
-
-  // Форматирование координат
-  const formatCoord = (row, col) => {
-    const letters = 'АБВГДЕЖЗИК'
-    return `${letters[col]}${row + 1}`
-  }
-
-  // Рендер клетки своей доски
-  const renderPlayerCell = (cell, row, col) => {
-    let bgColor = 'bg-blue-400/20'
-    let content = ''
-    let borderColor = 'border-blue-400/30'
-
-    switch (cell) {
-      case CELL_STATE.SHIP:
-        bgColor = 'bg-gray-600/80'
-        borderColor = 'border-gray-500/50'
-        content = '█'
-        break
-      case CELL_STATE.HIT:
-        bgColor = 'bg-red-500/80'
-        borderColor = 'border-red-400/50'
-        content = '💥'
-        break
-      case CELL_STATE.MISS:
-        bgColor = 'bg-white/30'
-        borderColor = 'border-white/40'
-        content = '○'
-        break
-      case CELL_STATE.SUNK:
-        bgColor = 'bg-red-700/80'
-        borderColor = 'border-red-600/50'
-        content = '🔥'
-        break
-    }
-
-    return (
-      <motion.div
-        key={`player-${row}-${col}`}
-        whileHover={{ scale: 1.05 }}
-        className={`w-10 h-10 border rounded ${bgColor} ${borderColor} flex items-center justify-center text-white font-bold text-sm shadow-lg`}
-      >
-        {content}
-      </motion.div>
-    )
-  }
-
-  // Рендер клетки доски врага
-  const renderEnemyCell = (cell, row, col) => {
-    let bgColor = 'bg-blue-400/20'
-    let content = ''
-    let borderColor = 'border-blue-400/30'
-    const clickable = gameState.isMyTurn && cell === CELL_STATE.EMPTY
-
-    switch (cell) {
-      case CELL_STATE.HIT:
-        bgColor = 'bg-red-500/80'
-        borderColor = 'border-red-400/50'
-        content = '💥'
-        break
-      case CELL_STATE.MISS:
-        bgColor = 'bg-white/30'
-        borderColor = 'border-white/40'
-        content = '○'
-        break
-      case CELL_STATE.SUNK:
-        bgColor = 'bg-red-700/80'
-        borderColor = 'border-red-600/50'
-        content = '🔥'
-        break
-      default:
-        if (clickable) {
-          bgColor = 'bg-blue-400/20 hover:bg-blue-500/40 cursor-pointer'
-          borderColor = 'border-blue-400/50'
-        }
-    }
-
-    return (
-      <motion.button
-        key={`enemy-${row}-${col}`}
-        onClick={() => clickable && handleCellClick(row, col)}
-        disabled={!clickable}
-        whileHover={clickable ? { scale: 1.1 } : {}}
-        whileTap={clickable ? { scale: 0.95 } : {}}
-        className={`w-10 h-10 border rounded ${bgColor} ${borderColor} flex items-center justify-center text-white font-bold text-sm shadow-lg disabled:cursor-not-allowed transition-all duration-200`}
-      >
-        {content}
-      </motion.button>
-    )
   }
 
   return (
@@ -331,93 +241,9 @@ function PvP() {
               exit={{ opacity: 0, scale: 0.95 }}
               className="space-y-6"
             >
-              {/* Статус игры */}
-              <motion.div
-                animate={gameState.isMyTurn ? { scale: [1, 1.05, 1] } : {}}
-                transition={{ duration: 2, repeat: gameState.isMyTurn ? Infinity : 0 }}
-                className="text-center"
-              >
-                <h2 className="text-4xl font-black text-white mb-4">⚔️ БИТВА</h2>
-                <div className={`inline-flex items-center gap-3 px-6 py-3 rounded-full backdrop-blur-xl border shadow-2xl ${
-                  gameState.isMyTurn
-                    ? 'bg-green-500/20 border-green-400/50 text-green-200'
-                    : 'bg-orange-500/20 border-orange-400/50 text-orange-200'
-                }`}>
-                  <span className="text-2xl">
-                    {gameState.isMyTurn ? '🎯' : '⏳'}
-                  </span>
-                  <span className="font-bold text-lg">
-                    {gameState.isMyTurn ? 'Ваш ход' : 'Ход противника...'}
-                  </span>
-                </div>
-              </motion.div>
-
-              {/* Игровые доски */}
-              <div className="flex flex-col lg:flex-row gap-8 justify-center items-center">
-                {/* Своя доска */}
-                <motion.div
-                  initial={{ x: -50, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: 0.2 }}
-                  className="space-y-4"
-                >
-                  <h3 className="text-center text-white font-bold text-xl">🚢 Ваша доска</h3>
-                  <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-4 border border-white/20 shadow-2xl">
-                    <div className="grid grid-cols-10 gap-1">
-                      {gameState.playerBoard?.map((row, rowIndex) =>
-                        row.map((cell, colIndex) => renderPlayerCell(cell, rowIndex, colIndex))
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-
-                {/* Доска врага */}
-                <motion.div
-                  initial={{ x: 50, opacity: 0 }}
-                  animate={{ x: 0, opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className="space-y-4"
-                >
-                  <h3 className="text-center text-white font-bold text-xl">🎯 Доска противника</h3>
-                  <div className="bg-white/10 backdrop-blur-xl rounded-2xl p-4 border border-white/20 shadow-2xl">
-                    <div className="grid grid-cols-10 gap-1">
-                      {gameState.enemyBoard?.map((row, rowIndex) =>
-                        row.map((cell, colIndex) => renderEnemyCell(cell, rowIndex, colIndex))
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* История ходов */}
-              {gameState.moves.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="bg-white/10 backdrop-blur-xl rounded-2xl p-6 border border-white/20 shadow-2xl max-w-2xl mx-auto"
-                >
-                  <h4 className="text-white font-bold text-lg mb-4 text-center">📜 История ходов</h4>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {gameState.moves.slice(-12).map((move, index) => (
-                      <motion.span
-                        key={index}
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        transition={{ delay: index * 0.05 }}
-                        className={`text-sm px-3 py-2 rounded-xl font-medium shadow-lg ${
-                          move.hit
-                            ? 'bg-red-500/20 text-red-200 border border-red-400/30'
-                            : 'bg-white/20 text-white/70 border border-white/30'
-                        }`}
-                      >
-                        {move.player === 'me' ? '👤' : '👾'}
-                        {formatCoord(move.row, move.col)}
-                        {move.hit ? '💥' : '○'}
-                      </motion.span>
-                    ))}
-                  </div>
-                </motion.div>
+              {gameState.playerBoard && gameState.enemyBoard && (
+                <BattleConsole ownBoard={gameState.playerBoard} enemyBoard={gameState.enemyBoard}
+                  moves={gameState.moves} isMyTurn={gameState.isMyTurn} onShot={handleCellClick} />
               )}
             </motion.div>
           )}
