@@ -97,6 +97,12 @@ export const THEMES = [
     vars: { water: '#081b30', water2: '#183b57', grid: 'rgba(225,191,124,0.32)', glow: '#d8b775', miss: '#c5e4f5' },
   },
   {
+    id: 'theme_reef', rarity: 'rare', price: { gold: 3000 },
+    name: { ru: 'Жемчужный риф', en: 'Pearl Reef' },
+    description: { ru: 'Прозрачная лагуна, песчаные полосы и кораллы по краям поля.', en: 'A clear lagoon with sand ripples and coral around the board.' },
+    vars: { water: '#105c65', water2: '#188994', grid: 'rgba(217,255,255,0.42)', glow: '#34d5d3', miss: '#e4fdff' },
+  },
+  {
     id: 'theme_regent', rarity: 'legendary', price: { gems: 450 },
     name: { ru: 'Глубины Регента', en: 'Regent Sound' },
     vars: { water: '#081c23', water2: '#183b3c', grid: 'rgba(204,184,133,0.23)', glow: '#a28b5a', miss: '#b9ded9' },
@@ -113,6 +119,12 @@ export const SHIP_SKINS = [
   { id: 'ship_royal', rarity: 'legendary', price: { gems: 500 }, name: { ru: 'Королевский', en: 'Royal' }, hull: ['#334b60', '#0b192c'], deck: '#a88d59', model: 'imperial', accent: '#e6c780' },
   { id: 'ship_arctic', rarity: 'epic', price: { gems: 180 }, name: { ru: 'Полярный', en: 'Polar' }, hull: ['#e7f3fc', '#738fa8'], deck: '#c0d4e3', model: 'arctic', accent: '#9ee7ff' },
   { id: 'ship_season', rarity: 'legendary', price: null, exclusive: 'pass', name: { ru: 'Флагман сезона', en: 'Season Flagship' }, hull: ['#f43f5e', '#7e22ce'], deck: '#fecdd3' },
+  {
+    id: 'ship_cinnabar', rarity: 'epic', price: { gems: 180 }, model: 'cinnabar',
+    name: { ru: 'Киноварь', en: 'Cinnabar' },
+    description: { ru: 'Четыре класса: красные борта, тёмные палубы и светлые надстройки.', en: 'Four ship classes with cinnabar hulls, charcoal decks and ivory superstructures.' },
+    hull: ['#bf4545', '#481b29'], deck: '#e6dabb', accent: '#e7aa81',
+  },
   { id: 'ship_regent', rarity: 'legendary', price: { gems: 600 },
     name: { ru: 'Регент', en: 'Regent' }, model: 'regent',
     hull: ['#334552', '#101c27'], deck: '#9e7245', accent: '#d9b875',
@@ -184,6 +196,12 @@ export const FLEET_COLLECTIONS = [
     name:{ru:'Регент',en:'Regent'},
     tagline:{ru:'Авторский флот. Собственная акватория. Латунный орден.',en:'A signature fleet. Bespoke waters. A brass order.'},
     description:{ru:'Четыре класса кораблей, морская карта, бронебойный залп и рамка аватара. Для всех режимов игры.',en:'Four ship classes, a naval chart, an armour-piercing salvo and an avatar frame. For every game mode.'},
+  },
+  {
+    id: 'cinnabar', themeId: 'theme_reef', shipId: 'ship_cinnabar',
+    name: { ru: 'Киноварь на рифе', en: 'Cinnabar on the Reef' },
+    tagline: { ru: 'Красная эскадра в бирюзовой лагуне.', en: 'A crimson squadron in a turquoise lagoon.' },
+    description: { ru: 'Корабли и поле можно приобрести и экипировать по отдельности. Размеры флота и правила боя не меняются.', en: 'Buy and equip the ships and board separately. Fleet sizes and combat rules are unchanged.' },
   },
   {
     id: 'arctic', themeId: 'theme_arctic', shipId: 'ship_arctic', effectId: 'fx_arctic',

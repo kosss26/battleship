@@ -79,3 +79,29 @@
   .fleet-preview-caption { font-size: 8px; }
   .fleet-effect-demo button { font-size: 9px; gap: 3px; }
 }
+
+/* Texture below the precise game grid. Keep the more detailed reef at the edges. */
+.water[data-board-theme="theme_reef"] {
+  background: linear-gradient(160deg, #073e541c, #07334148),
+    url('/art/naval/reef-board.webp') center / cover no-repeat, #136d77;
+}
+.water[data-board-theme="theme_reef"] > .water-waves { opacity: .14; }
+.fleet-collection-cinnabar {
+  background: linear-gradient(90deg, #061f2bfa 3%, #082b37e8 43%, #0c50576b 100%),
+    url('/art/naval/reef-board.webp') center 53% / cover no-repeat, #16363f;
+  border-color: #7ab9b68a;
+}
+.fleet-collection-cinnabar::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 3%;
+  top: 17%;
+  width: 49%;
+  height: 66%;
+  opacity: .9;
+  background: url('/art/naval/cinnabar-4.webp') center / contain no-repeat;
+  filter: drop-shadow(0 4px 5px #051524b3);
+}
+.fleet-collection-cinnabar > span,
+.fleet-collection-cinnabar > strong { position: relative; }

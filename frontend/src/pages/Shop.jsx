@@ -167,7 +167,7 @@ function Collection() {
               onClick={() => setPreview({ collectionId: c.id, themeId: c.themeId, shipId: c.shipId, effectId: c.effectId })}>
               <span className="fleet-collection-kicker">{t('skins_collection')}</span>
               <strong>{l(c.name)}</strong><span className="fleet-collection-tagline">{l(c.tagline)}</span>
-              <span className="fleet-collection-footer"><span><Eye size={14} />{t('skins_try')}</span><span>{t('skins_owned', { n: [c.themeId, c.shipId, c.effectId].filter((id) => p.owned.includes(id)).length, total: 3 })}<ChevronRight size={16} /></span></span>
+              <span className="fleet-collection-footer"><span><Eye size={14} />{t('skins_try')}</span><span>{t('skins_owned', { n: collectionItems(c.id).filter(x => p.owned.includes(x.item.id)).length, total: collectionItems(c.id).length })}<ChevronRight size={16} /></span></span>
             </button>
           ))}
         </section>

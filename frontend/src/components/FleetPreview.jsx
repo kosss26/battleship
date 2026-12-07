@@ -153,7 +153,7 @@ export default function FleetPreview({ selection, onClose }) {
         })}
       </div>
       <p className="fleet-preview-fair">{collection ? l(collection.description) : l(items[0]?.item.description) || t('skins_cosmetic_only')}</p>
-      {collection && <p className="fleet-preview-fair">{t('skins_separate_items')}</p>}
+      {collection?.effectId && <p className="fleet-preview-fair">{t('skins_separate_items')}</p>}
     </dialog>, document.body,
   )
 }

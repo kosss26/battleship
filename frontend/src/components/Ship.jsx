@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import RegentShip from './RegentShip.jsx'
-import SteelShip from './SteelShip.jsx'
+import IllustratedShip from './SteelShip.jsx'
 
 function DetailedHull({ size, skin, sunk, id }) {
   const L = size * 100
@@ -68,7 +68,10 @@ function DetailedHull({ size, skin, sunk, id }) {
  */
 export default function Ship({ size, vertical, skin, state = 'alive', className = '', style }) {
   const id = useId().replace(/:/g, '')
-  if (skin?.id === 'ship_steel') return <SteelShip size={size} vertical={vertical} state={state} className={className} style={style} />
+  if (skin?.id === 'ship_steel' || skin?.model === 'cinnabar') {
+    return <IllustratedShip size={size} vertical={vertical} state={state} className={className} style={style}
+      variant={skin.model === 'cinnabar' ? 'cinnabar' : 'steel'} />
+  }
   if (skin?.model === 'regent') return <RegentShip size={size} vertical={vertical} state={state} className={className} style={style} />
   const L = size * 100
   const [h1, h2] = skin?.hull || ['#94a3b8', '#475569']
