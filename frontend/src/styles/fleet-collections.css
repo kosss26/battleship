@@ -105,3 +105,28 @@
 }
 .fleet-collection-cinnabar > span,
 .fleet-collection-cinnabar > strong { position: relative; }
+
+.water[data-board-theme="theme_wet_dock"] {
+  background: linear-gradient(160deg, #10293f12, #07172622),
+    url('/art/naval/wet-dock-board.webp') center / 125% no-repeat, #12384c;
+}
+.water[data-board-theme="theme_wet_dock"] > .water-waves { opacity: .20; }
+.fleet-collection-meridian {
+  background: linear-gradient(90deg, #071929fb 3%, #13283bea 43%, #11344738 100%),
+    url('/art/naval/wet-dock-board.webp') center 53% / cover no-repeat, #112a3c;
+  border-color: #ba977080;
+}
+.fleet-collection-meridian::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 3%;
+  top: 17%;
+  width: 48%;
+  height: 66%;
+  opacity: .93;
+  background: url('/art/naval/meridian-4.webp') center / contain no-repeat;
+  filter: drop-shadow(0 4px 5px #051524b3);
+}
+.fleet-collection-meridian > span,
+.fleet-collection-meridian > strong { position: relative; }

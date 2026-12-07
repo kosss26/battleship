@@ -103,6 +103,12 @@ export const THEMES = [
     vars: { water: '#105c65', water2: '#188994', grid: 'rgba(217,255,255,0.42)', glow: '#34d5d3', miss: '#e4fdff' },
   },
   {
+    id: 'theme_wet_dock', rarity: 'rare', price: { gold: 3000 },
+    name: { ru: 'Мокрый док', en: 'Rain Dock' },
+    description: { ru: 'Ночная гавань под дождём: мокрый бетон и янтарные отражения по краям.', en: 'A rainy night harbour with wet concrete and amber reflections around the edges.' },
+    vars: { water: '#09293e', water2: '#14445b', grid: 'rgba(204,236,255,0.36)', glow: '#63c9e7', miss: '#e1fbff' },
+  },
+  {
     id: 'theme_regent', rarity: 'legendary', price: { gems: 450 },
     name: { ru: 'Глубины Регента', en: 'Regent Sound' },
     vars: { water: '#081c23', water2: '#183b3c', grid: 'rgba(204,184,133,0.23)', glow: '#a28b5a', miss: '#b9ded9' },
@@ -124,6 +130,12 @@ export const SHIP_SKINS = [
     name: { ru: 'Киноварь', en: 'Cinnabar' },
     description: { ru: 'Четыре класса: красные борта, тёмные палубы и светлые надстройки.', en: 'Four ship classes with cinnabar hulls, charcoal decks and ivory superstructures.' },
     hull: ['#bf4545', '#481b29'], deck: '#e6dabb', accent: '#e7aa81',
+  },
+  {
+    id: 'ship_meridian', rarity: 'epic', price: { gems: 180 }, model: 'meridian',
+    name: { ru: 'Меридиан', en: 'Meridian' },
+    description: { ru: 'Четыре экспедиционных судна: от флагмана с вертолётной площадкой до дозорного катера.', en: 'Four expedition vessels, from a helipad flagship to a compact patrol launch.' },
+    hull: ['#f3eddb', '#1d3650'], deck: '#374753', accent: '#ff832d',
   },
   { id: 'ship_regent', rarity: 'legendary', price: { gems: 600 },
     name: { ru: 'Регент', en: 'Regent' }, model: 'regent',
@@ -202,6 +214,12 @@ export const FLEET_COLLECTIONS = [
     name: { ru: 'Киноварь на рифе', en: 'Cinnabar on the Reef' },
     tagline: { ru: 'Красная эскадра в бирюзовой лагуне.', en: 'A crimson squadron in a turquoise lagoon.' },
     description: { ru: 'Корабли и поле можно приобрести и экипировать по отдельности. Размеры флота и правила боя не меняются.', en: 'Buy and equip the ships and board separately. Fleet sizes and combat rules are unchanged.' },
+  },
+  {
+    id: 'meridian', themeId: 'theme_wet_dock', shipId: 'ship_meridian',
+    name: { ru: 'Меридиан в доке', en: 'Meridian at the Dock' },
+    tagline: { ru: 'Океанский дозор в ночной гавани.', en: 'The ocean patrol in a moonlit harbour.' },
+    description: { ru: 'Флот и поле можно приобрести и экипировать по отдельности. Размеры флота и правила боя не меняются.', en: 'Buy and equip the fleet and board separately. Fleet sizes and combat rules are unchanged.' },
   },
   {
     id: 'arctic', themeId: 'theme_arctic', shipId: 'ship_arctic', effectId: 'fx_arctic',

@@ -16,6 +16,8 @@ export default function IllustratedShip({ size, vertical, state, className = '',
       data-steel-vertical={variant === 'steel' && vertical ? 'true' : undefined}
       data-cinnabar-ship={variant === 'cinnabar' ? size : undefined}
       data-cinnabar-state={variant === 'cinnabar' ? state : undefined}
+      data-meridian-ship={variant === 'meridian' ? size : undefined}
+      data-meridian-state={variant === 'meridian' ? state : undefined}
       style={{ ...style,
         opacity: ghost ? .82 : 1,
         filter: sunk ? 'grayscale(.82) brightness(.66)' : state === 'invalid'
