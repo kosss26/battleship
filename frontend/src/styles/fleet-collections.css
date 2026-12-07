@@ -130,3 +130,28 @@
 }
 .fleet-collection-meridian > span,
 .fleet-collection-meridian > strong { position: relative; }
+
+.water[data-board-theme="theme_storm_strait"] {
+  background: linear-gradient(160deg, #17364b18, #0d253d48),
+    url('/art/naval/storm-strait-board.webp') center / cover no-repeat, #294a62;
+}
+.water[data-board-theme="theme_storm_strait"] > .water-waves { opacity: .16; }
+.fleet-collection-manta {
+  background: linear-gradient(90deg, #071927fa 3%, #172c41ea 43%, #19384a65 100%),
+    url('/art/naval/storm-strait-board.webp') center 53% / cover no-repeat, #1a344a;
+  border-color: #9cbdc78a;
+}
+.fleet-collection-manta::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  right: 3%;
+  top: 17%;
+  width: 49%;
+  height: 66%;
+  opacity: .94;
+  background: url('/art/naval/manta-4.webp') center / contain no-repeat;
+  filter: drop-shadow(0 4px 5px #051524b3);
+}
+.fleet-collection-manta > span,
+.fleet-collection-manta > strong { position: relative; }

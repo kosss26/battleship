@@ -109,6 +109,12 @@ export const THEMES = [
     vars: { water: '#09293e', water2: '#14445b', grid: 'rgba(204,236,255,0.36)', glow: '#63c9e7', miss: '#e1fbff' },
   },
   {
+    id: 'theme_storm_strait', rarity: 'rare', price: { gold: 3000 },
+    name: { ru: 'Грозовой пролив', en: 'Storm Strait' },
+    description: { ru: 'Свинцово-синяя зыбь, тёмные скалы и пена вдоль кромки воды.', en: 'Slate-blue swells, dark rocks and foam around the water’s edge.' },
+    vars: { water: '#234458', water2: '#426579', grid: 'rgba(211,238,255,0.42)', glow: '#9ebed8', miss: '#e5f6ff' },
+  },
+  {
     id: 'theme_regent', rarity: 'legendary', price: { gems: 450 },
     name: { ru: 'Глубины Регента', en: 'Regent Sound' },
     vars: { water: '#081c23', water2: '#183b3c', grid: 'rgba(204,184,133,0.23)', glow: '#a28b5a', miss: '#b9ded9' },
@@ -136,6 +142,12 @@ export const SHIP_SKINS = [
     name: { ru: 'Меридиан', en: 'Meridian' },
     description: { ru: 'Четыре экспедиционных судна: от флагмана с вертолётной площадкой до дозорного катера.', en: 'Four expedition vessels, from a helipad flagship to a compact patrol launch.' },
     hull: ['#f3eddb', '#1d3650'], deck: '#374753', accent: '#ff832d',
+  },
+  {
+    id: 'ship_manta', rarity: 'epic', price: { gems: 180 }, model: 'manta',
+    name: { ru: 'Манта', en: 'Manta' },
+    description: { ru: 'Скоростная флотилия: тримаран, катамаран, стреловидный эсминец и катер на подводных крыльях.', en: 'A fast flotilla with a trimaran, a catamaran, a swept destroyer and a hydrofoil launch.' },
+    hull: ['#39b9b4', '#163d4b'], deck: '#e7debf', accent: '#e4ae65',
   },
   { id: 'ship_regent', rarity: 'legendary', price: { gems: 600 },
     name: { ru: 'Регент', en: 'Regent' }, model: 'regent',
@@ -219,6 +231,12 @@ export const FLEET_COLLECTIONS = [
     id: 'meridian', themeId: 'theme_wet_dock', shipId: 'ship_meridian',
     name: { ru: 'Меридиан в доке', en: 'Meridian at the Dock' },
     tagline: { ru: 'Океанский дозор в ночной гавани.', en: 'The ocean patrol in a moonlit harbour.' },
+    description: { ru: 'Флот и поле можно приобрести и экипировать по отдельности. Размеры флота и правила боя не меняются.', en: 'Buy and equip the fleet and board separately. Fleet sizes and combat rules are unchanged.' },
+  },
+  {
+    id: 'manta', themeId: 'theme_storm_strait', shipId: 'ship_manta',
+    name: { ru: 'Манта в проливе', en: 'Manta in the Strait' },
+    tagline: { ru: 'Скоростная флотилия на грозовой воде.', en: 'The fast flotilla on stormy waters.' },
     description: { ru: 'Флот и поле можно приобрести и экипировать по отдельности. Размеры флота и правила боя не меняются.', en: 'Buy and equip the fleet and board separately. Fleet sizes and combat rules are unchanged.' },
   },
   {

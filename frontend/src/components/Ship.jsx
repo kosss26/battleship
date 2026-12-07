@@ -2,7 +2,12 @@ import { useId } from 'react'
 import RegentShip from './RegentShip.jsx'
 import IllustratedShip from './SteelShip.jsx'
 
-const ILLUSTRATED_SKINS = { ship_steel: 'steel', ship_cinnabar: 'cinnabar', ship_meridian: 'meridian' }
+const ILLUSTRATED_SKINS = new Map([
+  ['ship_steel', 'steel'],
+  ['ship_cinnabar', 'cinnabar'],
+  ['ship_meridian', 'meridian'],
+  ['ship_manta', 'manta'],
+])
 
 function DetailedHull({ size, skin, sunk, id }) {
   const L = size * 100
@@ -70,7 +75,7 @@ function DetailedHull({ size, skin, sunk, id }) {
  */
 export default function Ship({ size, vertical, skin, state = 'alive', className = '', style }) {
   const id = useId().replace(/:/g, '')
-  const illustrated = ILLUSTRATED_SKINS[skin?.id]
+  const illustrated = ILLUSTRATED_SKINS.get(skin?.id)
   if (illustrated) {
     return <IllustratedShip size={size} vertical={vertical} state={state} className={className} style={style}
       variant={illustrated} />
