@@ -36,12 +36,11 @@ function PvP() {
   const handleCellClick = (row, col) => {
     if (!gameState.isMyTurn) return
     if (gameState.enemyBoard[row][col] !== CELL_STATE.EMPTY) return
-    haptic.light()
     makeMove(row, col)
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 relative overflow-hidden">
+    <div className="naval-stage min-h-screen bg-gradient-to-br from-slate-900 via-blue-900 to-indigo-900 relative overflow-hidden">
       {/* Фоновые элементы */}
       <div className="absolute inset-0">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-900/20 via-blue-900/20 to-cyan-900/20" />

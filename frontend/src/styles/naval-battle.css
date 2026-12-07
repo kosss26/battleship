@@ -1,35 +1,65 @@
-.naval-battle{width:min(100%,36rem);margin-inline:auto;color:#eaf8ff;padding:0 0 1rem}
-.naval-head{display:flex;align-items:end;gap:.45rem;justify-content:space-between;margin-bottom:1rem}
-.naval-head p,.naval-log span{font-size:.625rem;letter-spacing:.14em;color:#94bccd;font-weight:700}
-.naval-head h2{font-size:clamp(1.3rem,5.7vw,2.1rem);line-height:1.04;font-weight:850;margin:.27rem 0 0;letter-spacing:-.043em}
-.naval-turn{padding:.35rem .55rem;border-radius:.5rem;background:#343449;color:#f3dfaf;font-size:.73rem;font-weight:800;white-space:nowrap;line-height:1.2}
-.naval-turn[data-ready=true]{background:#113f38;color:#8ef0c5}
-.naval-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.25rem;padding:.24rem;border:1px solid #37526a;border-radius:.7rem;background:#101e31;margin-bottom:.75rem}
-.naval-tabs button{min-height:44px;font-size:.82rem;font-weight:750;border-radius:.48rem;color:#c0d0e0}
-.naval-tabs button[aria-pressed=true]{color:#eafaff;background:linear-gradient(145deg,#285776,#163946);box-shadow:inset 0 0 0 1px #5585a1}
-.naval-panel{--axis:1rem;display:grid;grid-template-columns:var(--axis) minmax(0,1fr);grid-template-rows:var(--axis) auto;gap:.18rem;padding:.45rem;border:1px solid #55819b;border-radius:.75rem;background:#091b2b;box-shadow:0 14px 28px #07142280,inset 0 0 22px #1c3c4d58}
-.naval-cols,.naval-rows{display:grid;font-size:.66rem;font-weight:750;color:#aac6d5;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
+.naval-stage:has(.naval-battle){background:radial-gradient(ellipse at 76% 18%,#194754 0,#102a37 42%,#0a1424 83%)}
+.naval-battle{--ice:#d0f7fa;--muted:#89adbb;--aqua:#71edde;--amber:#ffd798;width:min(100%,36rem);margin-inline:auto;color:var(--ice);padding:0 0 .45rem}
+.naval-head{display:flex;align-items:end;gap:.45rem;justify-content:space-between;margin-bottom:.7rem}
+.naval-head p{font-size:.57rem;letter-spacing:.14em;color:#a6cbd3;font-weight:800;white-space:nowrap}
+.naval-head p b{color:#5fcbbf;margin-inline:.16rem}
+.naval-head h2{color:#f3fbff;font-size:clamp(1.46rem,6.45vw,2.4rem);line-height:1.04;font-weight:880;margin:.29rem 0 0;letter-spacing:-.047em;text-shadow:0 2px 14px #04191d}
+.naval-command{display:flex;flex-direction:column;align-items:flex-end;gap:.16rem}
+.naval-turn{padding:.32rem .46rem;border:1px solid #ac855e6b;border-radius:.32rem;background:#34303b;color:#ffe0ac;font-size:.68rem;font-weight:800;white-space:nowrap;line-height:1.16}
+.naval-turn[data-ready=true]{background:#102e33;border-color:#45a99c77;color:#9cf4db}
+.naval-turn::before{content:'';display:inline-block;width:.32rem;height:.32rem;margin-right:.31rem;border-radius:50%;vertical-align:.08em;background:currentColor;box-shadow:0 0 .42rem currentColor}
+.naval-forces{font-size:.62rem;color:#a1bccb;white-space:nowrap;font-variant-numeric:tabular-nums}
+.naval-forces b{font-size:.73rem;color:#a6eee0;margin-inline:.18rem}
+.naval-forces b:last-child{color:#ffdaa9}
+.naval-forces i{font-style:normal;color:#9bb2bf}
+.naval-tabs{display:grid;grid-template-columns:1fr 1fr;gap:.23rem;padding:.19rem;border:1px solid #3c6574;border-radius:.65rem;background:#101d2ded;margin-bottom:.57rem}
+.naval-tabs button{min-height:44px;font-size:.81rem;font-weight:760;border-radius:.45rem;color:#bcd2dd}
+.naval-tabs button[aria-pressed=true]{color:#eafaff;background:linear-gradient(145deg,#244957,#14383f);box-shadow:inset 0 0 0 1px #589c9d,inset 0 -2px 0 #75e7cd}
+.naval-panel{--axis:.95rem;display:grid;grid-template-columns:var(--axis) minmax(0,1fr);grid-template-rows:var(--axis) auto;gap:.2rem;padding:.42rem;border:1px solid #628e9b;border-radius:.7rem;background:linear-gradient(145deg,#0d2635,#0b192c 80%);box-shadow:0 14px 28px #06141d75,inset 0 0 0 1px #92d8df14}
+.naval-cols,.naval-rows{display:grid;font-size:.66rem;font-weight:760;color:#b0d1db;text-align:center;align-items:center;font-variant-numeric:tabular-nums}
 .naval-cols{grid-column:2;grid-template-columns:repeat(10,minmax(0,1fr))}
 .naval-rows{grid-row:2;grid-template-rows:repeat(10,minmax(0,1fr))}
-.naval-chart{grid-column:2;grid-row:2;aspect-ratio:1;position:relative;isolation:isolate;border:1px solid #4e829a;background:repeating-radial-gradient(circle,#62b5ea1e 0 1px,transparent 1px 14%),radial-gradient(circle at 44% 34%,#176179,#102e4c 76%);}
-.naval-chart[data-board=fleet]{background:radial-gradient(circle,#1e626b,#123246 78%)}
+.naval-chart{grid-column:2;grid-row:2;aspect-ratio:1;position:relative;isolation:isolate;border:1px solid #639fa5;background:radial-gradient(ellipse at 32% 21%,#276775 0,#174750 41%,#102839 83%);box-shadow:inset 0 0 24px #040d1d75}
+.naval-chart[data-board=fleet]{background:radial-gradient(ellipse at 36% 24%,#225963,#112b3c 80%)}
 .naval-cells{height:100%;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr))}
-.naval-cell{position:relative;display:grid;place-items:center;min-width:0;border-bottom:1px solid #75bbdf53;border-right:1px solid #75bbdf53;isolation:auto;touch-action:manipulation}
+.naval-cell{position:relative;display:grid;place-items:center;min-width:0;border-bottom:1px solid #a2dcdf42;border-right:1px solid #a2dcdf42;touch-action:manipulation}
 .naval-cell:nth-child(10n){border-right:0}
 .naval-cell:nth-last-child(-n+10){border-bottom:0}
-.naval-cell:not(:disabled):is(button){cursor:crosshair}
-.naval-cell:is(button):not(:disabled):is(:hover,:active){background:#6ad7ff45}
-.naval-cell:focus-visible,.naval-tabs button:focus-visible{outline:2px solid #fff3a0;outline-offset:-2px;z-index:2}
-.naval-ships{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
-.naval-hull{fill:#4b8495;stroke:#a8e1e9;stroke-width:.35}
-.naval-deck{fill:#d7f0ef}
-.naval-chart[data-board=target] .naval-hull{fill:#813c43;stroke:#ffb984}
-.naval-chart[data-board=target] .naval-deck{fill:#ffb984}
-.naval-cell[data-state="2"]::after,.naval-cell[data-state="3"]::after,.naval-cell[data-state="4"]::after{content:'';position:absolute;animation:naval-mark .24s ease-out both}
-.naval-cell[data-state="2"]::after{width:24%;aspect-ratio:1;border:1px solid #cff6ff;border-radius:50%;box-shadow:0 0 .45rem #7bdbff}
+.naval-cell:is(button):not(:disabled){cursor:crosshair}
+.naval-cell:is(button):not(:disabled):is(:hover,:active){background:#83f8ec22}
+.naval-cell:focus-visible,.naval-tabs button:focus-visible,.naval-controls button:focus-visible{outline:2px solid #fff3a0;outline-offset:-2px;z-index:2}
+.naval-cell[data-target=true][data-state="0"]::before,.naval-cell:is(button):not(:disabled):active::before{content:'';position:absolute;inset:13%;background:conic-gradient(from 45deg,transparent 0 7%,#c9ffec 0 18%,transparent 0 32%,#c9ffec 0 43%,transparent 0 57%,#c9ffec 0 68%,transparent 0 82%,#c9ffec 0 93%,transparent 0);mask:repeating-linear-gradient(#000 0 0) border-box,repeating-linear-gradient(#000 0 0) padding-box;mask-composite:exclude;padding:1px}
+.naval-sea,.naval-ships{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+.naval-sea pattern path{fill:none;stroke:#c6ffff;stroke-opacity:.18;stroke-width:.4;stroke-linecap:round}
+.naval-sea circle{fill:none;stroke:#8be8d6;stroke-width:.24;opacity:.34}
+.naval-wake{stroke:#96f4e3;stroke-opacity:.43;stroke-width:.4;fill:none;stroke-linecap:round}
+.naval-hull{stroke:#b0d5da;stroke-width:.36;filter:drop-shadow(.4px .7px .36px #071827)}
+.naval-deckline{stroke:#91c5cd;stroke-width:.34}
+.naval-bridge,.naval-turret rect{fill:#7898a2;stroke:#b0c9cc;stroke-width:.28}
+.naval-turret path{stroke:#d0eff0;stroke-width:.28}
+.naval-ships [data-sunk=true] .naval-hull{fill:#202b31;stroke:#e79d75}
+.naval-ships [data-sunk=true] .naval-wake{opacity:0}
+.naval-ships [data-sunk=true] :is(.naval-deckline,.naval-turret path,.naval-turret rect,.naval-bridge){opacity:.54}
+.naval-chart[data-board=target] [data-sunk=true]{animation:naval-reveal .68s ease-out both}
+.naval-cell[data-state="2"]::after,.naval-cell[data-state="3"]::after,.naval-cell[data-state="4"]::after{content:'';position:absolute}
+.naval-cell[data-state="2"]::after{width:19%;aspect-ratio:1;border:1px solid #abe1ed;border-radius:50%;box-shadow:0 0 .25rem #7bdbff}
 .naval-cell[data-state="3"]::after{width:53%;aspect-ratio:1;background:#ffd089;clip-path:polygon(43% 0,57% 0,57% 43%,100% 43%,100% 57%,57% 57%,57% 100%,43% 100%,43% 57%,0 57%,0 43%,43% 43%);rotate:45deg;filter:drop-shadow(0 0 .3rem #ff6834)}
-.naval-cell[data-state="4"]::after{width:22%;aspect-ratio:1;background:#ffc6a0;transform:rotate(45deg);border-radius:1px}
-.naval-log{margin-top:.7rem;padding:.55rem .65rem;border-left:2px solid #58c5c6;background:#0d2438;display:grid;gap:.14rem;min-height:3.1rem}
-.naval-log strong{font-size:.8rem;font-weight:650}
-@keyframes naval-mark{from{opacity:0;scale:.63}to{opacity:1;scale:1}}
-@media(prefers-reduced-motion:reduce){.naval-cell::after{animation:none!important}}
+.naval-cell[data-state="4"]::after{width:16%;aspect-ratio:1;background:#ffb685;transform:rotate(45deg);border-radius:1px}
+.naval-fx{position:absolute;inset:0;pointer-events:none;z-index:1;--flash:#b2f6ff}
+.naval-fx:is([data-effect=hit],[data-effect=sunk]){--flash:#ffb766}
+.naval-fx::before,.naval-fx::after{content:'';position:absolute;inset:12%;border-radius:50%;border:1px solid var(--flash);box-shadow:0 0 .5rem var(--flash);animation:naval-ring .48s ease-out both}
+.naval-fx::after{inset:24%;background:var(--flash);animation:naval-flash .28s ease-out both}
+.naval-fx[data-effect=sunk]::before{animation-duration:.65s;border-width:2px}
+.naval-log{margin-top:.61rem;padding:.35rem .43rem;min-height:2.55rem;border:1px solid #416b78;border-radius:.42rem;background:#0d2438;display:flex;align-items:center;gap:.55rem;color:#d9eef4}
+.naval-log span{border-radius:.25rem;padding:.14rem .26rem;font-size:.63rem;min-width:2.1rem;text-align:center;color:#bff4ef;background:#205060;font-weight:800}
+.naval-log strong{font-size:.73rem;font-weight:650;line-height:1.24}
+.naval-log:is([data-result=hit],[data-result=sunk]){border-color:#b58054;background:#382d33;color:#ffe3b4}
+.naval-log:is([data-result=hit],[data-result=sunk]) span{background:#694835;color:#fff4db}
+.naval-controls{display:flex;justify-content:flex-end;gap:.32rem;margin-top:.18rem}
+.naval-controls button{min-height:44px;padding:.18rem .41rem;display:flex;align-items:center;gap:.22rem;font-size:.72rem;color:#bdcdd5;border-radius:.35rem}
+.naval-controls button[aria-pressed=true]{color:#a1f3e5}
+.naval-controls svg{width:.9rem;height:.9rem;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@keyframes naval-ring{from{opacity:1;scale:.35}to{opacity:0;scale:1.55}}
+@keyframes naval-flash{from{opacity:.9;scale:.64}to{opacity:0;scale:1.16}}
+@keyframes naval-reveal{from{opacity:.2;filter:brightness(1.8)}to{opacity:1;filter:none}}
+@media(prefers-reduced-motion:reduce){.naval-fx::before,.naval-fx::after{display:none}.naval-ships [data-sunk=true]{animation:none!important}}

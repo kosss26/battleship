@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import BattleConsole from './BattleConsole.jsx'
 import { CELL_STATE, makeShot, isGameOver, generateRandomBoard, BOARD_SIZE } from '../utils/gameLogic.js'
 import { BattleshipAI } from '../utils/ai.js'
-import { haptic } from '../utils/telegram.js'
 
 function BattlePhase({ playerBoard, onGameEnd, aiDifficulty = 'easy' }) {
   const [playerBattleBoard, setPlayerBattleBoard] = useState(() => 
@@ -44,10 +43,9 @@ function BattlePhase({ playerBoard, onGameEnd, aiDifficulty = 'easy' }) {
 
     shotLock.current = true
     setIsProcessing(true)
-    haptic.light()
 
     // Анимация выстрела (задержка для реализма)
-    await new Promise(resolve => setTimeout(resolve, 300))
+    await new Promise(resolve => setTimeout(resolve, 115))
 
     if (!mounted.current) return
     const result = makeShot(aiBoard, row, col)
@@ -64,15 +62,8 @@ function BattlePhase({ playerBoard, onGameEnd, aiDifficulty = 'easy' }) {
     setAiBoard(result.board)
     addMoveToHistory('player', row, col, result.hit, result.sunk)
 
-    if (result.hit) {
-        haptic.success()
-    } else {
-        haptic.soft()
-    }
-
     if (isGameOver(result.board)) {
       setGameStatus('playerWon')
-      haptic.success()
       onGameEnd({ winner: 'player', playerBoard: playerBattleBoard, enemyBoard: newEnemyBoard })
       unlock()
       return
@@ -84,7 +75,6 @@ function BattlePhase({ playerBoard, onGameEnd, aiDifficulty = 'easy' }) {
     }
 
     setCurrentTurn('ai')
-    await ai.think()
     await handleAIShot(playerBattleBoard, newEnemyBoard)
   }
 
@@ -93,24 +83,21 @@ function BattlePhase({ playerBoard, onGameEnd, aiDifficulty = 'easy' }) {
     let board = initialBoard
     while (mounted.current) {
       const move = ai.getNextMove(board)
-      await new Promise(resolve => setTimeout(resolve, 500))
+      await new Promise(resolve => setTimeout(resolve, 470))
       if (!mounted.current) return
       const result = makeShot(board, move.row, move.col)
       board = result.board
       setPlayerBattleBoard(board)
       ai.processShotResult(move.row, move.col, result.hit, result.sunk)
       addMoveToHistory('ai', move.row, move.col, result.hit, result.sunk)
-      if (result.hit) haptic.warning()
 
       if (isGameOver(board)) {
         setGameStatus('playerLost')
-        haptic.error()
         onGameEnd({ winner: 'ai', playerBoard: board, enemyBoard: visibleEnemy })
         unlock()
         return
       }
       if (!result.hit) break
-      await ai.think()
     }
     if (!mounted.current) return
     setCurrentTurn('player')
